@@ -32,7 +32,7 @@ function getConfig(inputFile, { format, isProd, isStandalone }) {
 		input: inputFile,
 		output: {
 			format,
-			file: `./dist/lightweight-charts${isStandalone ? '.standalone' : ''}.${mode}.${extension}`,
+			file: `./dist/cochart-charts${isStandalone ? '.standalone' : ''}.${mode}.${extension}`,
 			banner: `
 /*!
  * @license

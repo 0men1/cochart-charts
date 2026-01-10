@@ -34,6 +34,7 @@ import { drawBackground, drawForeground, DrawFunction, drawSourceViews, ViewsGet
 import { MouseEventHandler, MouseEventHandlerEventBase, MouseEventHandlerMouseEvent, MouseEventHandlers, MouseEventHandlerTouchEvent, Position, TouchMouseEvent } from './mouse-event-handler';
 import { PriceAxisWidget, PriceAxisWidgetSide } from './price-axis-widget';
 import { ISeriesPrimitiveBase } from '../model/iseries-primitive';
+import { SeriesPrimitiveWrapper } from '../model/series-primitive-wrapper';
 
 const enum KineticScrollConstants {
 	MinScrollSpeed = 0.2,
@@ -90,7 +91,6 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 	private _isSettingSize: boolean = false;
 
 	private _draggedPrimitive: ISeriesPrimitiveBase | null = null;
-	private _hoveredPrimitive: ISeriesPrimitiveBase | null = null;
 
 	public constructor(chart: IChartWidgetBase, state: Pane) {
 		this._chart = chart;
@@ -257,13 +257,28 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 	}
 
 	public mouseDownEvent(event: MouseEventHandlerMouseEvent): void {
-		if (this._hoveredPrimitive && this._hoveredPrimitive.onDragStart) {
-			if (this._hoveredPrimitive.onDragStart(event.localX, event.localY)) {
-				this._draggedPrimitive = this._hoveredPrimitive;
-				// Return early to prevent crosshair updates or focus shifts
-				return;
+		const hitResult = this.hitTest(event.localX, event.localY);
+		if (hitResult && hitResult.object && hitResult.source) {
+			const hitId = hitResult.object.externalId;
+			const series = hitResult.source as any;
+			if (hitId && series._private__primitives) {
+				const wrapper: SeriesPrimitiveWrapper = series._private__primitives.find((p: SeriesPrimitiveWrapper) => {
+					const actualPrimitive = p.primitive();
+					return (actualPrimitive as any).externalId === hitId;
+				});
+				if (wrapper) {
+					const realPrimitive = wrapper.primitive();
+					if (realPrimitive.onDragStart) {
+						if (realPrimitive.onDragStart(event.localX, event.localY)) {
+							this._draggedPrimitive = realPrimitive;
+							this._model().lightUpdate();
+							return;
+						}
+					}
+				}
 			}
 		}
+
 		this._onMouseEvent();
 		this._mouseTouchDownEvent();
 		this._setCrosshairPosition(event.localX, event.localY, event);
@@ -284,15 +299,12 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 				const specificHit = primitive.hitTest(x, y);
 				if (specificHit && specificHit.cursorStyle) {
 					this._chart.setCursorStyle(specificHit.cursorStyle);
-					this._hoveredPrimitive = primitive;
 				} else {
 					this._chart.setCursorStyle('default');
-					this._hoveredPrimitive = null;
 				}
 			}
 		} else {
 			this._chart.setCursorStyle('default');
-			this._hoveredPrimitive = null;
 		}
 
 		this._setCrosshairPosition(x, y, event);
@@ -319,30 +331,31 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 
 	public pressedMouseMoveEvent(event: MouseEventHandlerMouseEvent): void {
 		this._onMouseEvent();
+
 		if (this._draggedPrimitive && this._draggedPrimitive.onDrag) {
 			this._draggedPrimitive.onDrag(event.localX, event.localY);
 			this._model().lightUpdate();
 			return;
 		}
+
 		this._pressedMouseTouchMoveEvent(event);
 		this._setCrosshairPosition(event.localX, event.localY, event);
 	}
-
 	public mouseUpEvent(event: MouseEventHandlerMouseEvent): void {
 		if (this._draggedPrimitive) {
 			if (this._draggedPrimitive.onDragEnd) {
 				this._draggedPrimitive.onDragEnd();
 			}
 			this._draggedPrimitive = null;
+			this._model().lightUpdate();
 			return;
 		}
+
 		if (this._state === null) {
 			return;
 		}
 		this._onMouseEvent();
-
 		this._longTap = false;
-
 		this._endScroll(event);
 	}
 
