@@ -329,11 +329,14 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 		this.mouseDoubleClickEvent(event);
 	}
 
+
+	// Should recognize mosue movements wen pressed on drawing
 	public pressedMouseMoveEvent(event: MouseEventHandlerMouseEvent): void {
 		this._onMouseEvent();
 
 		if (this._draggedPrimitive && this._draggedPrimitive.onDrag) {
 			this._draggedPrimitive.onDrag(event.localX, event.localY);
+			this._setCrosshairPosition(event.localX, event.localY, event);
 			this._model().lightUpdate();
 			return;
 		}
@@ -341,6 +344,7 @@ export class PaneWidget implements IDestroyable, MouseEventHandlers {
 		this._pressedMouseTouchMoveEvent(event);
 		this._setCrosshairPosition(event.localX, event.localY, event);
 	}
+
 	public mouseUpEvent(event: MouseEventHandlerMouseEvent): void {
 		if (this._draggedPrimitive) {
 			if (this._draggedPrimitive.onDragEnd) {

@@ -582,7 +582,7 @@ export class ChartModel<HorzScaleItem> implements IDestroyable, IChartModelBase 
 			this._priceScalesOptionsChanged.fire();
 			this.fullUpdate();
 			return;
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
 		} else if (priceScaleId === DefaultPriceScaleId.Right) {
 			merge(this._options, {
 				rightPriceScale: options,

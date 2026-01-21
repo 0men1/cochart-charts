@@ -209,10 +209,10 @@ export class ChartApi<HorzScaleItem> implements IChartApiBase<HorzScaleItem>, Da
 		paneIndex: number = 0
 	): ISeriesApi<T, HorzScaleItem> {
 		return this._addSeriesImpl<T>(
-				definition,
-				options,
-				paneIndex
-			);
+			definition,
+			options,
+			paneIndex
+		);
 	}
 
 	public removeSeries(seriesApi: SeriesApi<SeriesType, HorzScaleItem>): void {
@@ -438,7 +438,7 @@ export class ChartApi<HorzScaleItem> implements IChartApiBase<HorzScaleItem>, Da
 
 		const hoveredSeries =
 			param.hoveredSeries === undefined ||
-			!this._seriesMapReversed.has(param.hoveredSeries)
+				!this._seriesMapReversed.has(param.hoveredSeries)
 				? undefined
 				: this._mapSeriesToApi(param.hoveredSeries);
 
