@@ -1,121 +1,143 @@
-<!-- markdownlint-disable no-inline-html first-line-h1 -->
+# cochart-charts
 
-<div align="center">
-  <a href="https://www.tradingview.com/lightweight-charts/" target="_blank">
-    <img width="200" src="https://github.com/tradingview/lightweight-charts/raw/master/.github/logo.svg?sanitize=true" alt="Lightweight Charts logo">
-  </a>
+[![npm version](https://img.shields.io/npm/v/cochart-charts.svg)](https://www.npmjs.com/package/cochart-charts)
 
-  <h1>Lightweight Charts™</h1>
+Fast financial charts with built-in drawing tools: trend lines, rays, rectangles, Fibonacci retracements and more.
 
-  [![CircleCI][ci-img]][ci-link]
-  [![npm version][npm-version-img]][npm-link]
-  [![npm bundle size][bundle-size-img]][bundle-size-link]
-  [![Dependencies count][deps-count-img]][bundle-size-link]
-  [![Downloads][npm-downloads-img]][npm-link]
-</div>
+**Built on [TradingView Lightweight Charts™](https://github.com/tradingview/lightweight-charts).** This is a modified fork, and it would not exist without their work. The core charting API comes from them, so the [Lightweight Charts documentation](https://tradingview.github.io/lightweight-charts/) is the best reference for everything except drawings. This project is not affiliated with or endorsed by TradingView.
 
-<!-- markdownlint-enable no-inline-html -->
-
-[Demos][demo-url] | [Documentation](https://tradingview.github.io/lightweight-charts/) | [Reddit](https://www.reddit.com/r/TradingView/)
-
-TradingView Lightweight Charts™ are one of the smallest and fastest financial HTML5 charts.
-
-The Lightweight Charts™ library is the best choice for you if you want to display financial data as an interactive chart on your web page without affecting your web page loading speed and performance.
-
-It is the best choice for you if you want to replace static image charts with interactive ones.
-The size of the library is close to static images but if you have dozens of image charts on a web page then using this library can make the size of your web page smaller.
-
-Take a look at [awesome-tradingview](https://github.com/tradingview/awesome-tradingview?tab=readme-ov-file#lightweight-charts) for related projects created by our community members.
-
-The library provides a rich set of charting capabilities out of the box, but developers can also extend its functionality by building custom plugins. See the [interactive plugin examples here](https://tradingview.github.io/lightweight-charts/plugin-examples/), or check out [plugin-examples/README.md](https://github.com/tradingview/lightweight-charts/tree/master/plugin-examples) for more details.
-
-## Installing
-
-### es6 via npm
+## Install
 
 ```bash
-npm install lightweight-charts
+npm install cochart-charts
 ```
+
+## Quick start
 
 ```js
-import { createChart, LineSeries } from 'lightweight-charts';
+import { createChart, CandlestickSeries, setActiveIntervalSeconds } from 'cochart-charts';
 
-const chart = createChart(document.body, { width: 400, height: 300 });
-const lineSeries = chart.addSeries(LineSeries);
-lineSeries.setData([
-    { time: '2019-04-11', value: 80.01 },
-    { time: '2019-04-12', value: 96.63 },
-    { time: '2019-04-13', value: 76.64 },
-    { time: '2019-04-14', value: 81.89 },
-    { time: '2019-04-15', value: 74.43 },
-    { time: '2019-04-16', value: 80.01 },
-    { time: '2019-04-17', value: 96.63 },
-    { time: '2019-04-18', value: 76.64 },
-    { time: '2019-04-19', value: 81.89 },
-    { time: '2019-04-20', value: 74.43 },
+const chart = createChart(document.body, { width: 800, height: 400 });
+const series = chart.addSeries(CandlestickSeries);
+
+// Times are UTC timestamps in seconds. These are daily candles.
+series.setData([
+    { time: 1735689600, open: 100, high: 108, low: 98, close: 105 },
+    { time: 1735776000, open: 105, high: 112, low: 103, close: 110 },
+    { time: 1735862400, open: 110, high: 111, low: 101, close: 103 },
+    { time: 1735948800, open: 103, high: 115, low: 102, close: 114 },
 ]);
+chart.timeScale().fitContent();
+
+// Tell drawings how long one candle is (the default is 60).
+setActiveIntervalSeconds(86400);
 ```
 
-### CDN
+## Drawings
 
-You can use [unpkg](https://unpkg.com/):
+### Add a drawing
 
-<https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js>
-
-The standalone version creates `window.LightweightCharts` object with all exports from `esm` version:
+Create it with its points, then attach it to the series:
 
 ```js
-const chart = LightweightCharts.createChart(document.body, { width: 400, height: 300 });
-const lineSeries = chart.addSeries(LightweightCharts.LineSeries);
-lineSeries.setData([
-    { time: '2019-04-11', value: 80.01 },
-    { time: '2019-04-12', value: 96.63 },
-    { time: '2019-04-13', value: 76.64 },
-    { time: '2019-04-14', value: 81.89 },
-    { time: '2019-04-15', value: 74.43 },
-    { time: '2019-04-16', value: 80.01 },
-    { time: '2019-04-17', value: 96.63 },
-    { time: '2019-04-18', value: 76.64 },
-    { time: '2019-04-19', value: 81.89 },
-    { time: '2019-04-20', value: 74.43 },
-]);
+import { TrendLine } from 'cochart-charts';
+
+const line = new TrendLine(
+    [
+        { time: 1735689600, price: 98 },
+        { time: 1735948800, price: 115 },
+    ],
+    { color: '#2962ff', width: 2 }
+);
+
+series.attachPrimitive(line);
 ```
 
-### Build Variants
+Every drawing works the same way; only the number of points changes:
 
-|Dependencies included|Mode|ES module|IIFE (`window.LightweightCharts`)|
-|-|-|-|-|
-|No|PROD|`lightweight-charts.production.mjs`|N/A|
-|No|DEV|`lightweight-charts.development.mjs`|N/A|
-|Yes (standalone)|PROD|`lightweight-charts.standalone.production.mjs`|`lightweight-charts.standalone.production.js`|
-|Yes (standalone)|DEV|`lightweight-charts.standalone.development.mjs`|`lightweight-charts.standalone.development.js`|
+|Class|`DrawingType`|Points|
+|-|-|-|
+|`TrendLine`|`TREND_LINE`|2|
+|`Ray`|`RAY`|2|
+|`HorizontalLine`|`HORIZONTAL_LINE`|1|
+|`VertLine`|`VERTICAL_LINE`|1|
+|`Rectangle`|`RECTANGLE`|2|
+|`Triangle`|`TRIANGLE`|3|
+|`FibonacciRetracement`|`FIBONACCI`|2|
+|`TextLabel`|`TEXT`|1|
+
+For example, a text label:
+
+```js
+import { TextLabel } from 'cochart-charts';
+
+series.attachPrimitive(
+    new TextLabel([{ time: 1735776000, price: 112 }], { labelText: 'Breakout', color: '#e91e63' })
+);
+```
+
+### Change or remove a drawing
+
+```js
+line.updateOptions({ color: '#ff9800', lineStyle: 'dashed' });
+line.delete();
+```
+
+### Let users draw with the mouse
+
+A drawing handler collects clicks, shows a preview, and returns the drawing once it has enough points:
+
+```js
+import { createDrawingHandler, DrawingType } from 'cochart-charts';
+
+let handler = createDrawingHandler(chart, series, DrawingType.RECTANGLE, { color: '#2962ff' });
+
+chart.subscribeCrosshairMove(({ point }) => {
+    if (handler && point) {
+        handler.onMove(point.x, point.y);
+    }
+});
+
+chart.subscribeClick(({ point }) => {
+    if (!handler || !point) {
+        return;
+    }
+    const drawing = handler.onClick(point.x, point.y);
+    if (drawing) {
+        series.attachPrimitive(drawing);
+        handler = null; // done drawing
+    }
+});
+```
+
+Call `handler.onCancel()` to stop partway through.
+
+### Save and restore
+
+```js
+import { restoreDrawing } from 'cochart-charts';
+
+const saved = JSON.stringify(line.serialize());
+
+const restored = restoreDrawing(JSON.parse(saved));
+if (restored) {
+    series.attachPrimitive(restored);
+}
+```
+
+To make your own drawing type, extend `BaseDrawing` and pass the class to `registerDrawing`.
 
 ## Development
 
-See [BUILDING.md](./BUILDING.md) for instructions on how to build `lightweight-charts` from source.
+See [BUILDING.md](./BUILDING.md) to build from source.
 
-## License
+## License and attribution
 
-Licensed under the Apache License, Version 2.0 (the "License"); you may not use this software except in compliance with the License.
-You may obtain a copy of the License at LICENSE file.
-Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+Licensed under the [Apache License 2.0](./LICENSE), the same as Lightweight Charts™.
+
+> TradingView Lightweight Charts™
+> Copyright (с) 2025 TradingView, Inc. <https://www.tradingview.com/>
+
+If you use this library, the license requires you to show the attribution from the [NOTICE](./NOTICE) file and a link to <https://www.tradingview.com/> on your site or app. The [`attributionLogo`](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/LayoutOptions#attributionLogo) chart option, on by default, satisfies the link requirement.
 
 This software incorporates several parts of tslib (<https://github.com/Microsoft/tslib>, (c) Microsoft Corporation) that are covered by BSD Zero Clause License.
-
-This license requires specifying TradingView as the product creator.
-You shall add the "attribution notice" from the NOTICE file and a link to <https://www.tradingview.com/> to the page of your website or mobile application that is available to your users.
-As thanks for creating this product, we'd be grateful if you add it in a prominent place.
-You can use the [`attributionLogo`](https://tradingview.github.io/lightweight-charts/docs/api/interfaces/LayoutOptions#attributionLogo) chart option for displaying an appropriate link to <https://www.tradingview.com/> on the chart itself, which will satisfy the link requirement.
-
-[demo-url]: https://www.tradingview.com/lightweight-charts/
-
-[ci-img]: https://img.shields.io/circleci/build/github/tradingview/lightweight-charts.svg
-[ci-link]: https://circleci.com/gh/tradingview/lightweight-charts
-
-[npm-version-img]: https://badge.fury.io/js/lightweight-charts.svg
-[npm-downloads-img]: https://img.shields.io/npm/dm/lightweight-charts.svg
-[npm-link]: https://www.npmjs.com/package/lightweight-charts
-
-[bundle-size-img]: https://badgen.net/bundlephobia/minzip/lightweight-charts
-[deps-count-img]: https://img.shields.io/badge/dynamic/json.svg?label=dependecies&color=brightgreen&query=$.dependencyCount&uri=https%3A%2F%2Fbundlephobia.com%2Fapi%2Fsize%3Fpackage%3Dlightweight-charts
-[bundle-size-link]: https://bundlephobia.com/result?p=lightweight-charts
