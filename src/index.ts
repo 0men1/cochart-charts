@@ -38,6 +38,11 @@ export { createImageWatermark } from './plugins/image-watermark/primitive';
 export { createSeriesMarkers } from './plugins/series-markers/wrapper';
 export { createUpDownMarkers } from './plugins/up-down-markers-plugin/wrapper';
 
+/*
+	Drawings
+*/
+export * from './plugins/drawings';
+
 /**
  * Returns the current version as a string. For example `'3.3.0'`.
  */
